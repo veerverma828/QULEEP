@@ -9,6 +9,7 @@ import { env } from './config/env.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { modelsRouter } from './routes/models.js';
 import { settingsRouter } from './routes/settings.js';
+import { serveStoredModel } from './utils/modelStore.js';
 
 export function createApp() {
   const app = express();
@@ -39,7 +40,7 @@ export function createApp() {
   app.use('/api/settings', writeLimit, settingsRouter);
   app.use('/api', notFound);
 
-  app.use('/uploads', express.static(env.uploadDir, { immutable: true, maxAge: '7d' }), notFound);
+  app.use('/uploads', express.static(env.uploadDir, { immutable: true, maxAge: '7d' }), serveStoredModel, notFound);
 
   // In production the same server hosts the built React app.
   if (existsSync(env.clientDist)) {

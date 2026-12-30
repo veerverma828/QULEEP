@@ -3,6 +3,7 @@ import { extname } from 'node:path';
 import { Router } from 'express';
 import { uploadModel } from '../middleware/upload.js';
 import { HttpError } from '../utils/HttpError.js';
+import { persistModel } from '../utils/modelStore.js';
 import { validateModel } from '../utils/validateModel.js';
 
 export const modelsRouter = Router();
@@ -18,5 +19,6 @@ modelsRouter.post('/', uploadModel, async (req, res) => {
     throw error;
   }
 
-  res.status(201).json({ url: `/uploads/${file.filename}`, originalName: file.originalname, size: file.size });
+  const persisted = await persistModel(file);
+  res.status(201).json({ url: `/uploads/${file.filename}`, originalName: file.originalname, size: file.size, persisted });
 });
