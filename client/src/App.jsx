@@ -4,6 +4,7 @@ import { assetUrl, fetchSettings, saveSettings, uploadModel } from './api/client
 import Inspector from './components/Inspector.jsx';
 import SavedViews from './components/SavedViews.jsx';
 import { DEFAULT_SETTINGS } from './viewer/options.js';
+import { packModel } from './viewer/packGltf.js';
 import Viewer from './viewer/Viewer.jsx';
 
 const DEMO = { url: null, name: 'Halden Lounge Chair' };
@@ -37,12 +38,11 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [notice]);
 
-  const handleFile = async (file) => {
-    if (!file) return;
-    if (!/\.(glb|gltf)$/i.test(file.name)) return showError('Choose a .glb or .gltf file.');
+  const handleFiles = async (files) => {
+    if (!files.length) return;
     setBusy(true);
     try {
-      const saved = await uploadModel(file);
+      const saved = await uploadModel(await packModel(files));
       setModel({ url: saved.url, name: saved.originalName.replace(/\.(glb|gltf)$/i, '') });
       update({ finish: 'original' });
     } catch (error) {
@@ -82,7 +82,7 @@ export default function App() {
   const onDrop = (event) => {
     event.preventDefault();
     setDragging(false);
-    handleFile(event.dataTransfer.files[0]);
+    handleFiles([...event.dataTransfer.files]);
   };
 
   return (
@@ -105,10 +105,11 @@ export default function App() {
           <input
             ref={inputRef}
             type="file"
-            accept=".glb,.gltf"
+            accept=".glb,.gltf,.bin,.png,.jpg,.jpeg,.webp,.ktx2"
+            multiple
             hidden
             onChange={(e) => {
-              handleFile(e.target.files[0]);
+              handleFiles([...e.target.files]);
               e.target.value = '';
             }}
           />
@@ -155,7 +156,7 @@ export default function App() {
               <span className="spinner" /> Preparing model
             </div>
           )}
-          {dragging && <div className="overlay overlay-drop">Drop .glb or .gltf to upload</div>}
+          {dragging && <div className="overlay overlay-drop">Drop .glb, or .gltf with its files</div>}
           {notice && (
             <div className={`notice notice-${notice.type}`} role="alert">
               {notice.text}

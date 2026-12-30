@@ -5,7 +5,7 @@ A MERN + Three.js product viewer for furniture and home decor.
 **Live demo:** https://quleep-formline.onrender.com (free hosting: the first visit after a quiet spell takes about a minute)
 
 ## Features
-- Load GLB/glTF models (upload button or drag and drop) with rotate, zoom and pan
+- Load GLB/glTF models, including multi-file .gltf (select all its files together), with rotate, zoom and pan
 - Ambient and directional lights with three lighting presets
 - Background colour, wireframe and auto rotate
 - Material finishes, hotspots on the demo chair, PNG snapshot

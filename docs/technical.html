@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Formline: Technical Document</title><style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 9.6pt/1.55 "Segoe UI", system-ui, sans-serif; color: #2a2a2c; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 296.8mm; padding: 16mm 17mm; position: relative; overflow: hidden; break-after: page; }
+  .page:last-child { break-after: auto; }
+  .cover { padding-top: 0; }
+  .mast { margin: 0 -17mm; padding: 13mm 17mm 11mm; background: #131417; color: #edeae4; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 11.5pt; }
+  .brand svg { width: 22px; height: 22px; }
+  .brand span { font-weight: 400; font-size: 7.5pt; letter-spacing: .2em; text-transform: uppercase; color: #8e9096; padding-left: 10px; border-left: 1px solid #3a3c41; }
+  h1 { font-size: 27pt; font-weight: 600; letter-spacing: -.028em; line-height: 1.12; margin: 11mm 0 4px; }
+  .sub { color: #a9abb0; font-size: 10pt; }
+  .facts { display: grid; grid-template-columns: .8fr 1.35fr 1.55fr; gap: 14px; margin-top: 8mm; padding-top: 4mm; border-top: 1px solid #2c2e33; }
+  .facts small, .label { display: block; font-size: 7pt; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #d99a62; margin-bottom: 1px; }
+  .facts a { color: #edeae4; font-size: 8.8pt; }
+  .lead { font-size: 11pt; line-height: 1.6; margin: 7mm 0 6mm; }
+  .shot { display: block; width: 100%; border-radius: 7px; }
+  .note { font-size: 8.3pt; color: #77797f; margin-top: 2.5mm; }
+  h2 { display: flex; align-items: baseline; gap: 10px; font-size: 14pt; font-weight: 600; letter-spacing: -.015em; margin: 0 0 4mm; }
+  h2 b { font-size: 8pt; color: #b5763f; letter-spacing: .08em; }
+  h2::after { content: ""; flex: 1; border-top: 1px solid #e4dfd6; align-self: center; }
+  section { margin-bottom: 7mm; }
+  h3 { font-size: 9.8pt; margin-bottom: 2px; }
+  a { color: #8a5526; text-decoration: none; }
+  ul, ol { padding-left: 15px; }
+  li { margin-bottom: 2px; }
+  li::marker { color: #b5763f; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 9mm; }
+  .card { background: #f6f4f0; border-radius: 6px; padding: 3.5mm 4mm; }
+  table { width: 100%; border-collapse: collapse; }
+  td { vertical-align: top; padding: 4.5px 10px 4.5px 0; border-bottom: 1px solid #ebe7df; }
+  td:first-child { width: 34%; font-weight: 600; }
+  code { font-family: Consolas, monospace; font-size: 8.8pt; }
+  pre { font: 8.2pt/1.5 Consolas, monospace; background: #131417; color: #e6e2da; padding: 4mm 5mm; border-radius: 6px; white-space: pre-wrap; }
+  figure svg { width: 100%; height: auto; margin-bottom: 3mm; }
+  figure text { font: 12px "Segoe UI", sans-serif; fill: #222; }
+  figure .t { font-weight: 700; font-size: 13px; }
+  figure .s { font-size: 10.5px; fill: #5c5a56; }
+  figure rect { fill: #f6f4f0; stroke: #d9d2c6; }
+  figure line { stroke: #b5763f; stroke-width: 1.5; marker-end: url(#a); }
+  footer { position: absolute; left: 17mm; right: 17mm; bottom: 8mm; display: flex; justify-content: space-between; font-size: 7.5pt; color: #9a9ca1; letter-spacing: .06em; }
+  .tree { gap: 4mm; }
+  .tree pre { padding: 3mm 4mm; }
+  section { margin-bottom: 5.5mm; }
+  .shot { width: 95%; margin: 0 auto; }
+</style></head><body>
+
+<div class="page cover">
+  <div class="mast">
+    <div class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#23252a"/><path d="M9 24V8h14M9 16h10" fill="none" stroke="#d99a62" stroke-width="3" stroke-linecap="square"/></svg>Formline<span>Product Studio</span></div>
+    <h1>A 3D product viewer<br>for home decor</h1>
+    <p class="sub">Technical document · Full Stack Developer assignment (MERN + Three.js)</p>
+    <div class="facts">
+      <div><small>Built by</small><a>Veer Verma</a></div>
+      <div><small>Live demo</small><a href="https://quleep-formline.onrender.com">quleep-formline.onrender.com</a></div>
+      <div><small>Source code</small><a href="https://github.com/veerverma828/QULEEP">github.com/veerverma828/QULEEP</a></div>
+    </div>
+  </div>
+  <p class="lead">Formline lets you look at a piece of furniture in 3D, try a few finishes and lighting moods, and save the look you like. I built it around home decor because that is the space your products work in.</p>
+  <img class="shot" src="images/studio.png" alt="The Formline studio showing the demo lounge chair">
+  <p class="note">The demo runs on free hosting, so the first visit after a quiet spell can take about a minute to wake up.</p>
+  <div style="margin-top:6mm"><h2><b>01</b>What you can do with it</h2><div class="two"><ul><li>Rotate, zoom and pan. Reset the view, or save a PNG snapshot.</li><li>Upload a <code>.glb</code>, or a <code>.gltf</code> with its files, by button or drag and drop.</li><li>Change the background, switch on wireframe, or let it spin.</li></ul><ul><li>Tune ambient and directional light, or pick a preset.</li><li>Bonus: material finishes and hotspots on the demo chair.</li><li>Save a view with a name and bring it back later.</li></ul></div></div>
+  <footer><span>Formline · Technical document</span><span>1 / 3</span></footer>
+</div>
+
+<div class="page">
+  <section><h2><b>02</b>Architecture</h2><figure><svg viewBox="0 0 680 232" role="img" aria-label="Browser talks to the Express server, which stores data in MongoDB Atlas and files on disk">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a5526"/></marker></defs>
+  <rect x="1" y="30" width="190" height="150" rx="6"/>
+  <text class="t" x="16" y="54">Browser</text>
+  <text x="16" y="80">React interface</text>
+  <text class="s" x="16" y="96">panels, saved views</text>
+  <text x="16" y="126">SceneManager</text>
+  <text class="s" x="16" y="142">all the Three.js work:</text>
+  <text class="s" x="16" y="156">camera, lights, loader</text>
+
+  <rect x="282" y="30" width="190" height="150" rx="6"/>
+  <text class="t" x="297" y="54">Express server (Render)</text>
+  <text x="297" y="80">/api/models</text>
+  <text x="297" y="100">/api/settings</text>
+  <text x="297" y="120">/uploads</text>
+  <text class="s" x="297" y="148">also serves the built</text>
+  <text class="s" x="297" y="162">React app</text>
+
+  <rect x="542" y="16" width="137" height="112" rx="6"/>
+  <text class="t" x="554" y="40">MongoDB Atlas</text>
+  <text x="554" y="68">viewersettings</text>
+  <text class="s" x="554" y="84">saved views</text>
+  <text x="554" y="104">models (GridFS)</text>
+  <text class="s" x="554" y="120">backup of uploads</text>
+
+  <rect x="542" y="156" width="137" height="60" rx="6"/>
+  <text class="t" x="554" y="180">Server disk</text>
+  <text class="s" x="554" y="198">server/uploads</text>
+
+  <line x1="191" y1="96" x2="280" y2="96"/>
+  <text class="s" x="198" y="88">HTTPS: JSON, files</text>
+  <line x1="472" y1="76" x2="540" y2="76"/>
+  <line x1="472" y1="160" x2="540" y2="178"/>
+</svg></figure>
+    <div class="two">
+      <div class="card"><span class="label">Uploading</span>The server checks the file really is a 3D model, writes it to disk, copies it into MongoDB and returns a URL. The viewer loads the model from that URL.</div>
+      <div class="card"><span class="label">Saving a view</span>Background colour, wireframe mode, lighting preset, finish, model URL and a timestamp are stored. Clicking the view puts them back.</div>
+    </div>
+  </section>
+  <section><h2><b>03</b>Tech stack</h2><table><tr><td>Frontend</td><td>React 19, Vite, plain Three.js, plain CSS</td></tr><tr><td>Backend</td><td>Node.js, Express 5, Multer, Helmet, rate limiting</td></tr><tr><td>Database</td><td>MongoDB Atlas, Mongoose 9, GridFS</td></tr><tr><td>Tests</td><td>Node's test runner with Supertest</td></tr><tr><td>Hosting</td><td>Render (Singapore) and Atlas (Mumbai), both free plans</td></tr></table></section>
+  <section><h2><b>04</b>API</h2><table><tr><td><code>POST /api/models</code></td><td>Takes one file in the field <code>model</code>, returns its URL. 50 MB limit.</td></tr><tr><td><code>POST /api/settings</code></td><td>Saves a view. Only known fields are accepted.</td></tr><tr><td><code>GET /api/settings</code></td><td>Returns saved views, newest first.</td></tr><tr><td><code>GET /api/health</code></td><td>Says whether the server and database are up.</td></tr></table></section>
+  <section><h2><b>05</b>Folder structure</h2><div class="two tree"><pre>client/src/
+  api/          backend calls
+  components/   panel, saved views
+  viewer/       Three.js scene
+  styles/       app.css</pre><pre>server/
+  src/config/      env, database
+  src/models/      Mongoose schema
+  src/routes/      API endpoints
+  src/middleware/  uploads, errors
+  src/utils/       checks, file store
+  tests/           API tests</pre></div></section>
+  <footer><span>Formline · Technical document</span><span>2 / 3</span></footer>
+</div>
+
+<div class="page">
+  <section><h2><b>06</b>Decisions I made, and why</h2><div class="two"><div><h3>Plain Three.js in one class</h3><p>I skipped react-three-fiber so you can see the Three.js work directly. Everything 3D lives in <code>SceneManager</code>, React just calls its methods, and old geometry and textures are disposed on every model switch.</p></div><div><h3>Every model is centred and resized</h3><p>Models arrive in all sizes. Each upload is scaled to the same size and placed on the floor, so the camera always frames it properly.</p></div><div><h3>The server does not trust file names</h3><p>Renaming a text file to <code>.glb</code> should not work, so the server checks the file contents before keeping it. Files get random names.</p></div><div><h3>Uploads are stored twice</h3><p>Local storage comes first, as the brief asks. Render's free plan wipes the disk on restart, so a copy also goes into MongoDB (up to 300 MB) and is used when the disk copy is gone.</p></div><div><h3>One server for everything</h3><p>Express serves the API and the React build. One link, one deployment, no cross-origin setup.</p></div><div><h3>The demo chair is made in code</h3><p>I did not want an empty first screen, or someone else's licence. Its upholstery is marked, so a new fabric leaves the oak legs alone.</p></div></div></section>
+  <section><h2><b>07</b>Running and deploying</h2>
+    <pre>npm install
+cp .env.example .env      # add your MONGODB_URI
+npm run dev               # app on localhost:5173, API on localhost:4000
+npm test                  # API tests</pre>
+    <p style="margin:4mm 0 2mm">To put it on Render:</p>
+    <ol>
+      <li>Create a free MongoDB Atlas cluster, add a database user and allow network access.</li>
+      <li>Create a Render web service from the GitHub repository.</li>
+      <li>Build with <code>npm install --include=dev &amp;&amp; npm run build</code>, start with <code>npm start</code>.</li>
+      <li>Add <code>MONGODB_URI</code>. After that, every push to <code>main</code> deploys on its own.</li>
+    </ol>
+  </section>
+  <footer><span>Formline · Technical document</span><span>3 / 3</span></footer>
+</div>
+</body></html>
