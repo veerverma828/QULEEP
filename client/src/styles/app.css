@@ -150,9 +150,10 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 
 /* Stacked layout: phones and tablets held upright. */
 @media (max-width: 860px) {
-  .app { height: auto; min-height: 100dvh; grid-template-rows: 60px auto; }
+  .app { height: auto; min-height: 100svh; grid-template-rows: 60px auto; }
   .workspace { grid-template-columns: minmax(0, 1fr); }
-  .stage { height: 70dvh; min-height: 440px; }
+  /* svh stays fixed while the address bar slides, so scrolling never resizes the canvas. */
+  .stage { height: 70svh; min-height: 440px; }
   .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
   .brand em, .hint { display: none; }
   .title-block { top: 16px; left: 16px; right: 16px; }

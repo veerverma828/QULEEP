@@ -253,6 +253,8 @@ export class SceneManager {
     this.camera.setViewOffset(width, height, 0, (this.insets.bottom - this.insets.top) / 2, width, height);
     this.renderer.setSize(width, height);
     if (this.model && !this.userMoved) this.resetView();
+    // Resizing clears the canvas, so draw now instead of showing a blank frame.
+    this.renderer.render(this.scene, this.camera);
   }
 
   render() {
