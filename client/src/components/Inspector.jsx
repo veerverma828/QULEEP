@@ -45,7 +45,7 @@ export default function Inspector({ settings, update, isDemo }) {
         </label>
       </Section>
 
-      <Section title="Lighting">
+      <Section title="HDRI lighting">
         <div className="segmented" role="group" aria-label="Lighting preset">
           {ENVIRONMENTS.map((preset) => (
             <button

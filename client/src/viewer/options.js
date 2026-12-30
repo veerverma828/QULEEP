@@ -8,9 +8,9 @@ export const ENVIRONMENTS = [
 
 export const FINISHES = [
   { id: 'original', label: 'Original', color: null },
-  { id: 'sand', label: 'Sand linen', color: '#c6b59a', roughness: 0.95, metalness: 0 },
-  { id: 'olive', label: 'Olive weave', color: '#6f7256', roughness: 0.95, metalness: 0 },
-  { id: 'terracotta', label: 'Terracotta', color: '#a4553a', roughness: 0.85, metalness: 0 },
+  { id: 'sand', label: 'Sand linen', color: '#c6b59a', roughness: 0.95, metalness: 0, weave: true },
+  { id: 'olive', label: 'Olive weave', color: '#6f7256', roughness: 0.95, metalness: 0, weave: true },
+  { id: 'terracotta', label: 'Terracotta', color: '#a4553a', roughness: 0.85, metalness: 0, weave: true },
   { id: 'graphite', label: 'Graphite', color: '#3b3e43', roughness: 0.7, metalness: 0.05 },
   { id: 'brass', label: 'Brushed brass', color: '#b8925a', roughness: 0.35, metalness: 1 },
 ];

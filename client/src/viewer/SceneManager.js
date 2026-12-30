@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createDemoChair } from './demoModel.js';
 import { ENVIRONMENTS, FINISHES } from './options.js';
+import { createWeaveTexture } from './weaveTexture.js';
 
 const TARGET_SIZE = 2; // every model is scaled to this many scene units
 const HOME_DIRECTION = new THREE.Vector3(0.75, 0.42, 1).normalize();
@@ -34,10 +35,10 @@ export class SceneManager {
     this.userMoved = false;
     this.loadId = 0;
 
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.45;
-    pmrem.dispose();
+    this.scene.environmentIntensity = 0.7;
+    this.hdris = new Map();
+    this.environmentId = null;
+    this.weave = createWeaveTexture();
 
     this.addLights();
     this.addFloor();
@@ -139,7 +140,7 @@ export class SceneManager {
 
     this.finishMaterial?.dispose();
     this.finishMaterial = finish?.color
-      ? new THREE.MeshStandardMaterial({ color: finish.color, roughness: finish.roughness, metalness: finish.metalness })
+      ? new THREE.MeshStandardMaterial({ color: finish.color, roughness: finish.roughness, metalness: finish.metalness, map: finish.weave ? this.weave : null })
       : null;
 
     for (const mesh of meshes) {
@@ -158,6 +159,27 @@ export class SceneManager {
     this.ambient.color.set(preset.ambient);
     this.sun.color.set(preset.key);
     this.renderer.toneMappingExposure = preset.exposure;
+    this.applyHdri(preset.id);
+  }
+
+  /** Lights and reflects the model with the preset's HDRI, loading each file once. */
+  async applyHdri(id) {
+    this.environmentId = id;
+    if (!this.hdris.has(id)) {
+      this.hdris.set(
+        id,
+        new HDRLoader().loadAsync(`/hdri/${id}.hdr`).then((texture) => {
+          texture.mapping = THREE.EquirectangularReflectionMapping;
+          return texture;
+        }),
+      );
+    }
+    try {
+      const texture = await this.hdris.get(id);
+      if (this.environmentId === id) this.scene.environment = texture;
+    } catch {
+      this.hdris.delete(id); // the direct lights still work, and the next click retries
+    }
   }
 
   setLights(ambient, directional) {
@@ -238,7 +260,8 @@ export class SceneManager {
     this.resizeObserver.disconnect();
     this.disposeModel();
     this.finishMaterial?.dispose();
-    this.scene.environment?.dispose();
+    this.hdris.forEach((pending) => pending.then((texture) => texture.dispose(), () => {}));
+    this.weave.dispose();
     this.controls.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
