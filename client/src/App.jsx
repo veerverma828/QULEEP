@@ -1,0 +1,178 @@
+import { Download, RotateCcw, Upload } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { assetUrl, fetchSettings, saveSettings, uploadModel } from './api/client.js';
+import Inspector from './components/Inspector.jsx';
+import SavedViews from './components/SavedViews.jsx';
+import { DEFAULT_SETTINGS } from './viewer/options.js';
+import Viewer from './viewer/Viewer.jsx';
+
+const DEMO = { url: null, name: 'Halden Lounge Chair' };
+
+export default function App() {
+  const viewerRef = useRef(null);
+  const inputRef = useRef(null);
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [model, setModel] = useState(DEMO);
+  const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [notice, setNotice] = useState(null);
+  const [views, setViews] = useState([]);
+  const [viewsStatus, setViewsStatus] = useState('loading');
+
+  const update = useCallback((patch) => setSettings((current) => ({ ...current, ...patch })), []);
+  const showError = useCallback((text) => setNotice({ type: 'error', text }), []);
+
+  useEffect(() => {
+    fetchSettings()
+      .then((items) => {
+        setViews(items);
+        setViewsStatus('ready');
+      })
+      .catch(() => setViewsStatus('offline'));
+  }, []);
+
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timer = setTimeout(() => setNotice(null), 5000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const handleFile = async (file) => {
+    if (!file) return;
+    if (!/\.(glb|gltf)$/i.test(file.name)) return showError('Choose a .glb or .gltf file.');
+    setBusy(true);
+    try {
+      const saved = await uploadModel(file);
+      setModel({ url: saved.url, name: saved.originalName.replace(/\.(glb|gltf)$/i, '') });
+      update({ finish: 'original' });
+    } catch (error) {
+      showError(error.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSave = async (name) => {
+    const { backgroundColor, wireframe, environment, finish } = settings;
+    try {
+      const saved = await saveSettings({ name, backgroundColor, wireframe, environment, finish, modelUrl: model.url });
+      setViews((current) => [saved, ...current].slice(0, 12));
+      setViewsStatus('ready');
+      setNotice({ type: 'success', text: 'View saved.' });
+      return true;
+    } catch (error) {
+      showError(error.message);
+      return false;
+    }
+  };
+
+  const applyView = (view) => {
+    const { backgroundColor, wireframe, environment, finish, modelUrl } = view;
+    update({ backgroundColor, wireframe, environment, finish });
+    if (modelUrl !== model.url) setModel(modelUrl ? { url: modelUrl, name: view.name } : DEMO);
+  };
+
+  const download = () => {
+    const link = document.createElement('a');
+    link.href = viewerRef.current.snapshot();
+    link.download = `${model.name}.png`;
+    link.click();
+  };
+
+  const onDrop = (event) => {
+    event.preventDefault();
+    setDragging(false);
+    handleFile(event.dataTransfer.files[0]);
+  };
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <a className="brand" href="/">
+          <img src="/favicon.svg" alt="" width="28" height="28" />
+          <span>Formline</span>
+          <em>Product Studio</em>
+        </a>
+        <div className="topbar-actions">
+          {model.url && (
+            <button type="button" className="button button-quiet" onClick={() => setModel(DEMO)}>
+              Back to demo
+            </button>
+          )}
+          <button type="button" className="button button-primary" disabled={busy} onClick={() => inputRef.current.click()}>
+            <Upload size={16} /> Upload model
+          </button>
+          <input
+            ref={inputRef}
+            type="file"
+            accept=".glb,.gltf"
+            hidden
+            onChange={(e) => {
+              handleFile(e.target.files[0]);
+              e.target.value = '';
+            }}
+          />
+        </div>
+      </header>
+
+      <main className="workspace">
+        <div
+          className="stage"
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget) && setDragging(false)}
+          onDrop={onDrop}
+        >
+          <Viewer
+            ref={viewerRef}
+            settings={settings}
+            source={model.url && assetUrl(model.url)}
+            onLoadingChange={setBusy}
+            onError={showError}
+          />
+
+          <div className={`title-block ${isLight(settings.backgroundColor) ? 'on-light' : ''}`}>
+            <p>{model.url ? 'Your model' : 'Living collection'}</p>
+            <h1>{model.name}</h1>
+          </div>
+
+          <div className="toolbar">
+            <button type="button" onClick={() => viewerRef.current.resetView()}>
+              <RotateCcw size={15} /> Reset view
+            </button>
+            <button type="button" onClick={download}>
+              <Download size={15} /> Snapshot
+            </button>
+          </div>
+          <p className={`hint ${isLight(settings.backgroundColor) ? 'on-light' : ''}`}>
+            Drag to rotate · Scroll to zoom · Right drag to pan
+          </p>
+
+          {busy && (
+            <div className="overlay" role="status">
+              <span className="spinner" /> Preparing model
+            </div>
+          )}
+          {dragging && <div className="overlay overlay-drop">Drop .glb or .gltf to upload</div>}
+          {notice && (
+            <div className={`notice notice-${notice.type}`} role="alert">
+              {notice.text}
+            </div>
+          )}
+        </div>
+
+        <aside className="panel">
+          <Inspector settings={settings} update={update} isDemo={!model.url} />
+          <SavedViews views={views} status={viewsStatus} onSave={handleSave} onApply={applyView} />
+        </aside>
+      </main>
+    </div>
+  );
+}
+
+function isLight(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150;
+}
