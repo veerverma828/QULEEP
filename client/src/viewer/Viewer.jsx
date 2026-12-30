@@ -3,6 +3,20 @@ import { DEMO_HOTSPOTS } from './demoModel.js';
 import { SceneManager } from './SceneManager.js';
 
 /** React wrapper: turns settings and the model source into SceneManager calls. */
+const CARD_WIDTH = 200;
+
+/** Opens the card to the right, else to the left, else underneath, so it never leaves the screen. */
+function placeCard(node, x, y, width, height) {
+  const fitsRight = x + 22 + CARD_WIDTH <= width - 8;
+  const fitsLeft = x - 22 - CARD_WIDTH >= 8;
+  const left = fitsRight ? 22 : fitsLeft ? -22 - CARD_WIDTH : Math.min(Math.max(x - CARD_WIDTH / 2, 8), width - CARD_WIDTH - 8) - x;
+  node.style.setProperty('--card-left', `${left}px`);
+  // Near the bottom edge the card opens upwards, clear of the toolbar.
+  const nearBottom = y > height - 160;
+  const top = nearBottom ? -92 : fitsRight || fitsLeft ? -18 : 22;
+  node.style.setProperty('--card-top', `${top}px`);
+}
+
 const Viewer = forwardRef(function Viewer({ settings, source, onLoadingChange, onError }, ref) {
   const containerRef = useRef(null);
   const managerRef = useRef(null);
@@ -57,7 +71,7 @@ const Viewer = forwardRef(function Viewer({ settings, source, onLoadingChange, o
             const { x, y, hidden } = manager.project(spot.position);
             node.style.transform = `translate(${x}px, ${y}px)`;
             node.classList.toggle('is-hidden', hidden);
-            node.classList.toggle('is-flipped', x > manager.container.clientWidth - 240);
+            placeCard(node, x, y, manager.container.clientWidth, manager.container.clientHeight);
           }
         }
       : null;

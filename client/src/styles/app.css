@@ -120,8 +120,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
   background: var(--text); color: var(--bg); box-shadow: 0 0 0 5px rgb(237 234 228 / 22%);
 }
 .hotspot > button[aria-expanded='true'] { background: var(--accent); }
-.hotspot-card { position: absolute; left: 22px; top: -18px; width: 200px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
-.hotspot.is-flipped .hotspot-card { left: auto; right: 22px; }
+.hotspot-card { position: absolute; left: var(--card-left, 22px); top: var(--card-top, -18px); width: 200px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
 .hotspot-card strong { display: block; font-size: 13px; }
 .hotspot-card span { color: var(--muted); font-size: 12px; }
 
