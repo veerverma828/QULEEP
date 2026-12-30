@@ -23,6 +23,15 @@ export default function App() {
   const update = useCallback((patch) => setSettings((current) => ({ ...current, ...patch })), []);
   const showError = useCallback((text) => setNotice({ type: 'error', text }), []);
 
+  // A model that cannot be loaded must not leave its name over the demo chair.
+  const handleLoadError = useCallback(
+    (text) => {
+      showError(text);
+      setModel(DEMO);
+    },
+    [showError],
+  );
+
   useEffect(() => {
     fetchSettings()
       .then((items) => {
@@ -39,7 +48,7 @@ export default function App() {
   }, [notice]);
 
   const handleFiles = async (files) => {
-    if (!files.length) return;
+    if (!files.length || busy) return;
     setBusy(true);
     try {
       const saved = await uploadModel(await packModel(files));
@@ -55,7 +64,7 @@ export default function App() {
   const handleSave = async (name) => {
     const { backgroundColor, wireframe, environment, finish } = settings;
     try {
-      const saved = await saveSettings({ name, backgroundColor, wireframe, environment, finish, modelUrl: model.url });
+      const saved = await saveSettings({ name, backgroundColor, wireframe, environment, finish, modelUrl: model.url, modelName: model.name.slice(0, 120) });
       setViews((current) => [saved, ...current].slice(0, 12));
       setViewsStatus('ready');
       setNotice({ type: 'success', text: 'View saved.' });
@@ -67,9 +76,9 @@ export default function App() {
   };
 
   const applyView = (view) => {
-    const { backgroundColor, wireframe, environment, finish, modelUrl } = view;
+    const { backgroundColor, wireframe, environment, finish, modelUrl, modelName } = view;
     update({ backgroundColor, wireframe, environment, finish });
-    if (modelUrl !== model.url) setModel(modelUrl ? { url: modelUrl, name: view.name } : DEMO);
+    if (modelUrl !== model.url) setModel(modelUrl ? { url: modelUrl, name: modelName || view.name } : DEMO);
   };
 
   const download = () => {
@@ -131,12 +140,12 @@ export default function App() {
             settings={settings}
             source={model.url && assetUrl(model.url)}
             onLoadingChange={setBusy}
-            onError={showError}
+            onError={handleLoadError}
           />
 
           <div className={`title-block ${isLight(settings.backgroundColor) ? 'on-light' : ''}`}>
             <p>{model.url ? 'Your model' : 'Living collection'}</p>
-            <h1>{model.name}</h1>
+            <h1 title={model.name}>{model.name}</h1>
           </div>
 
           <div className="toolbar">

@@ -14,6 +14,7 @@ const viewerSettingsSchema = new mongoose.Schema(
     wireframe: { type: Boolean, required: true },
     environment: { type: String, enum: ENVIRONMENTS, default: 'studio' },
     finish: { type: String, enum: FINISHES, default: 'original' },
+    modelName: { type: String, trim: true, maxlength: 120 },
     modelUrl: {
       type: String,
       default: null,

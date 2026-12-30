@@ -54,7 +54,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .title-block, .hint, .toolbar { position: absolute; z-index: 2; }
 .title-block { top: 24px; left: 28px; pointer-events: none; }
 .title-block p { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
-.title-block h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.025em; margin-top: 4px; max-width: 60vw; overflow-wrap: anywhere; }
+.title-block h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.025em; margin-top: 4px; max-width: min(60vw, 520px); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .hint { bottom: 24px; right: 24px; color: var(--muted); font-size: 12px; pointer-events: none; }
 .title-block.on-light h1 { color: #1b1a18; }
 .title-block.on-light p { color: #8a5526; }
@@ -72,7 +72,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .section h2 { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
 .caption { color: var(--muted); font-size: 12px; margin-top: 10px; }
 
-.swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.swatches { display: grid; grid-template-columns: repeat(6, minmax(0, 40px)); justify-content: space-between; gap: 10px; }
 .swatch {
   aspect-ratio: 1; border-radius: 50%; background: var(--swatch); box-shadow: inset 0 0 0 1px var(--line-strong);
   transition: transform 0.12s;
@@ -121,6 +121,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 }
 .hotspot > button[aria-expanded='true'] { background: var(--accent); }
 .hotspot-card { position: absolute; left: 22px; top: -18px; width: 200px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.hotspot.is-flipped .hotspot-card { left: auto; right: 22px; }
 .hotspot-card strong { display: block; font-size: 13px; }
 .hotspot-card span { color: var(--muted); font-size: 12px; }
 
@@ -132,15 +133,41 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .notice { position: absolute; z-index: 4; top: 20px; right: 20px; max-width: 320px; padding: 11px 14px; background: var(--surface); border: 1px solid var(--line-strong); border-left: 3px solid var(--accent); border-radius: var(--radius); }
 .notice-error { border-left-color: #e0685a; }
 
+/* Stacked layout: phones and tablets held upright. */
 @media (max-width: 860px) {
   .app { height: auto; min-height: 100dvh; grid-template-rows: 60px auto; }
   .workspace { grid-template-columns: minmax(0, 1fr); }
-  .stage { height: 62dvh; }
+  .stage { height: 62dvh; min-height: 320px; }
   .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
   .brand em, .hint { display: none; }
-  .title-block { top: 16px; left: 16px; }
-  .title-block h1 { font-size: 20px; }
+  .title-block { top: 16px; left: 16px; right: 16px; }
+  .title-block h1 { font-size: 20px; max-width: 100%; }
   .topbar { padding: 0 14px; }
+  .notice { top: auto; bottom: 76px; left: 16px; right: 16px; max-width: none; }
+}
+
+/* Two columns of controls when a stacked panel is wide enough. */
+@media (min-width: 600px) and (max-width: 860px) {
+  .panel { display: grid; grid-template-columns: 1fr 1fr; }
+  .section:nth-child(odd) { border-right: 1px solid var(--line); }
+}
+
+/* Phones held sideways keep the viewer and controls side by side. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
+  .app { height: 100dvh; min-height: 0; grid-template-rows: 52px minmax(0, 1fr); }
+  .workspace { grid-template-columns: minmax(0, 1fr) 260px; }
+  .stage { height: auto; min-height: 0; }
+  .panel { display: block; border-top: 0; border-left: 1px solid var(--line); overflow-y: auto; }
+  .section { padding: 14px; border-right: 0 !important; }
+  .swatches { gap: 6px; }
+  .title-block { top: 10px; left: 14px; }
+  .toolbar { bottom: 10px; left: 10px; }
+  .hint, .brand em { display: none; }
+}
+
+@media (max-width: 420px) {
+  .brand span { display: none; }
+  .button-quiet { padding: 0 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

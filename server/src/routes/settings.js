@@ -3,7 +3,7 @@ import { isDatabaseReady } from '../config/db.js';
 import { ViewerSettings } from '../models/ViewerSettings.js';
 import { HttpError } from '../utils/HttpError.js';
 
-const FIELDS = ['name', 'backgroundColor', 'wireframe', 'environment', 'finish', 'modelUrl'];
+const FIELDS = ['name', 'backgroundColor', 'wireframe', 'environment', 'finish', 'modelUrl', 'modelName'];
 
 export const settingsRouter = Router();
 

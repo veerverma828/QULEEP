@@ -35,6 +35,7 @@ const Viewer = forwardRef(function Viewer({ settings, source, onLoadingChange, o
       .finally(() => current && onLoadingChange(false));
     return () => {
       current = false;
+      onLoadingChange(false);
     };
   }, [source, onLoadingChange, onError]);
 
@@ -56,6 +57,7 @@ const Viewer = forwardRef(function Viewer({ settings, source, onLoadingChange, o
             const { x, y, hidden } = manager.project(spot.position);
             node.style.transform = `translate(${x}px, ${y}px)`;
             node.classList.toggle('is-hidden', hidden);
+            node.classList.toggle('is-flipped', x > manager.container.clientWidth - 240);
           }
         }
       : null;

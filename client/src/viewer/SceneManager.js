@@ -30,6 +30,9 @@ export class SceneManager {
     this.controls.maxDistance = 14;
     this.controls.maxPolarAngle = Math.PI * 0.52;
     this.controls.autoRotateSpeed = 1.2;
+    this.controls.addEventListener('start', () => (this.userMoved = true));
+    this.userMoved = false;
+    this.loadId = 0;
 
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -71,15 +74,18 @@ export class SceneManager {
   }
 
   showDemo() {
+    this.loadId += 1; // cancels any model still downloading
     this.setModel(createDemoChair(), { normalise: false });
   }
 
   async loadModel(url) {
+    const id = ++this.loadId;
     const draco = new DRACOLoader(); // decoder files are bundled by Vite
     const loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder);
     try {
       const gltf = await loader.loadAsync(url);
-      this.setModel(gltf.scene, { normalise: true });
+      // A slower, older request must not replace a newer choice.
+      if (id === this.loadId) this.setModel(gltf.scene, { normalise: true });
     } finally {
       draco.dispose();
     }
@@ -169,7 +175,10 @@ export class SceneManager {
     const radius = box?.getBoundingSphere(new THREE.Sphere()).radius ?? 1.2;
     const halfFov = THREE.MathUtils.degToRad(this.camera.fov / 2);
     // Narrow (portrait) screens need more distance to fit the same model.
-    const distance = (radius / Math.sin(halfFov)) / Math.min(this.camera.aspect, 1) * 1.02;
+    const halfWidthFov = Math.atan(Math.tan(halfFov) * this.camera.aspect);
+    const distance = (radius / Math.sin(Math.min(halfFov, halfWidthFov))) * 1.02;
+    this.controls.maxDistance = Math.max(14, distance * 2);
+    this.userMoved = false;
     this.controls.target.copy(center);
     this.camera.position.copy(center).addScaledVector(HOME_DIRECTION, distance);
     this.controls.update();
@@ -201,6 +210,7 @@ export class SceneManager {
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
+    if (this.model && !this.userMoved) this.resetView();
   }
 
   render() {
