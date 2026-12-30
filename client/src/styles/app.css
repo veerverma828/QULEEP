@@ -106,8 +106,15 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .save-form { display: flex; gap: 8px; }
 .save-form input { flex: 1; min-width: 0; height: 36px; padding: 0 11px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); }
 .views { list-style: none; margin-top: 12px; }
-.views button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border-radius: var(--radius); text-align: left; }
-.views button:hover { background: var(--raised); }
+.view-row { display: flex; align-items: center; gap: 2px; }
+.view-open { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; padding: 8px; border-radius: var(--radius); text-align: left; }
+.view-open:hover, .icon-button:hover { background: var(--raised); }
+.icon-button { display: grid; place-items: center; width: 28px; height: 32px; flex: none; border-radius: 6px; color: var(--muted); }
+.icon-button:hover { color: inherit; }
+.view-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 0; }
+.view-edit input, .view-edit > span { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
+.view-edit input { height: 36px; padding: 0 11px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); }
+.button-danger { border-color: #c4625a; color: #f0a49d; }
 .views i { width: 32px; height: 32px; flex: none; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line-strong); }
 .views span { min-width: 0; }
 .views strong { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

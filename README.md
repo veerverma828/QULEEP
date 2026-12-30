@@ -29,6 +29,8 @@ Production: `npm run build && npm start` serves the app and API on one port.
 | POST | `/api/models` | Upload a `.glb`/`.gltf` (field `model`), returns its URL |
 | POST | `/api/settings` | Save background colour, wireframe and related view settings |
 | GET | `/api/settings` | List saved settings, newest first |
+| PATCH | `/api/settings/:id` | Rename or update a saved view |
+| DELETE | `/api/settings/:id` | Delete a saved view |
 | GET | `/api/health` | Server and database status |
 
 ## Structure

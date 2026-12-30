@@ -106,7 +106,7 @@
     </div>
   </section>
   <section><h2><b>03</b>Tech stack</h2><table><tr><td>Frontend</td><td>React 19, Vite, plain Three.js, plain CSS</td></tr><tr><td>Backend</td><td>Node.js, Express 5, Multer, Helmet, rate limiting</td></tr><tr><td>Database</td><td>MongoDB Atlas, Mongoose 9, GridFS</td></tr><tr><td>Tests</td><td>Node's test runner with Supertest</td></tr><tr><td>Hosting</td><td>Render (Singapore) and Atlas (Mumbai), both free plans</td></tr></table></section>
-  <section><h2><b>04</b>API</h2><table><tr><td><code>POST /api/models</code></td><td>Takes one file in the field <code>model</code>, returns its URL. 50 MB limit.</td></tr><tr><td><code>POST /api/settings</code></td><td>Saves a view. Only known fields are accepted.</td></tr><tr><td><code>GET /api/settings</code></td><td>Returns saved views, newest first.</td></tr><tr><td><code>GET /api/health</code></td><td>Says whether the server and database are up.</td></tr></table></section>
+  <section><h2><b>04</b>API</h2><table><tr><td><code>POST /api/models</code></td><td>Takes one file in the field <code>model</code>, returns its URL. 50 MB limit.</td></tr><tr><td><code>POST · PATCH · DELETE<br>/api/settings</code></td><td>Saves a view. With <code>/:id</code>, renames, updates or deletes one.</td></tr><tr><td><code>GET /api/settings</code></td><td>Returns saved views, newest first.</td></tr><tr><td><code>GET /api/health</code></td><td>Says whether the server and database are up.</td></tr></table></section>
   <section><h2><b>05</b>Folder structure</h2><div class="two tree"><pre>client/src/
   api/          backend calls
   components/   panel, saved views

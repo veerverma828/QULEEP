@@ -4,7 +4,7 @@ export const assetUrl = (path) => `${BASE}${path}`;
 
 async function request(path, options) {
   const response = await fetch(`${BASE}/api${path}`, options);
-  const body = await response.json().catch(() => null);
+  const body = response.status === 204 ? null : await response.json().catch(() => null);
   if (!response.ok) throw new Error(body?.error ?? `Request failed (${response.status}).`);
   return body;
 }
@@ -23,3 +23,12 @@ export const saveSettings = (settings) =>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(settings),
   });
+
+export const updateSettings = (id, changes) =>
+  request(`/settings/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(changes),
+  });
+
+export const deleteSettings = (id) => request(`/settings/${id}`, { method: 'DELETE' });

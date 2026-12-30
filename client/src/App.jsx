@@ -1,6 +1,6 @@
 import { Download, RotateCcw, Upload } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { assetUrl, fetchSettings, saveSettings, uploadModel } from './api/client.js';
+import { assetUrl, deleteSettings, fetchSettings, saveSettings, updateSettings, uploadModel } from './api/client.js';
 import Inspector from './components/Inspector.jsx';
 import SavedViews from './components/SavedViews.jsx';
 import { DEFAULT_SETTINGS } from './viewer/options.js';
@@ -61,10 +61,31 @@ export default function App() {
     }
   };
 
-  const handleSave = async (name) => {
+  const currentView = () => {
     const { backgroundColor, wireframe, environment, finish } = settings;
+    return { backgroundColor, wireframe, environment, finish, modelUrl: model.url, modelName: model.name.slice(0, 120) };
+  };
+
+  /** Sends a change to one saved view and mirrors the result in the list. */
+  const changeView = async (id, request, success) => {
     try {
-      const saved = await saveSettings({ name, backgroundColor, wireframe, environment, finish, modelUrl: model.url, modelName: model.name.slice(0, 120) });
+      const updated = await request();
+      setViews((current) => (updated ? current.map((view) => (view._id === id ? updated : view)) : current.filter((view) => view._id !== id)));
+      setNotice({ type: 'success', text: success });
+      return true;
+    } catch (error) {
+      showError(error.message);
+      return false;
+    }
+  };
+
+  const handleRename = (id, name) => changeView(id, () => updateSettings(id, { name }), 'View renamed.');
+  const handleOverwrite = (id) => changeView(id, () => updateSettings(id, currentView()), 'View updated.');
+  const handleDelete = (id) => changeView(id, () => deleteSettings(id), 'View deleted.');
+
+  const handleSave = async (name) => {
+    try {
+      const saved = await saveSettings({ name, ...currentView() });
       setViews((current) => [saved, ...current].slice(0, 12));
       setViewsStatus('ready');
       setNotice({ type: 'success', text: 'View saved.' });
@@ -175,7 +196,7 @@ export default function App() {
 
         <aside className="panel">
           <Inspector settings={settings} update={update} isDemo={!model.url} />
-          <SavedViews views={views} status={viewsStatus} onSave={handleSave} onApply={applyView} />
+          <SavedViews views={views} status={viewsStatus} onSave={handleSave} onApply={applyView} onRename={handleRename} onOverwrite={handleOverwrite} onDelete={handleDelete} />
         </aside>
       </main>
     </div>

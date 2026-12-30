@@ -49,3 +49,9 @@ test('rejects a .gltf that links external files', () => {
 test('requires a file', () => request(app).post('/api/models').expect(400));
 
 test('reports 503 for saved views without a database', () => request(app).get('/api/settings').expect(503));
+
+test('guards update and delete when there is no database', async () => {
+  const path = '/api/settings/000000000000000000000000';
+  await request(app).patch(path).send({ name: 'x' }).expect(503);
+  await request(app).delete(path).expect(503);
+});
