@@ -34,6 +34,7 @@ export class SceneManager {
     this.controls.addEventListener('start', () => (this.userMoved = true));
     this.userMoved = false;
     this.loadId = 0;
+    this.insets = { top: 0, bottom: 0 };
 
     this.scene.environmentIntensity = 0.7;
     this.hdris = new Map();
@@ -196,6 +197,13 @@ export class SceneManager {
     this.controls.autoRotate = value;
   }
 
+  /** Pixels at the top and bottom covered by the page's own controls. */
+  setInsets(top, bottom) {
+    if (top === this.insets.top && bottom === this.insets.bottom) return;
+    this.insets = { top, bottom };
+    this.resize();
+  }
+
   resetView() {
     const box = this.model ? new THREE.Box3().setFromObject(this.model) : null;
     const center = box?.getCenter(new THREE.Vector3()) ?? new THREE.Vector3(0, 0.8, 0);
@@ -203,7 +211,13 @@ export class SceneManager {
     const halfFov = THREE.MathUtils.degToRad(this.camera.fov / 2);
     // Narrow (portrait) screens need more distance to fit the same model.
     const halfWidthFov = Math.atan(Math.tan(halfFov) * this.camera.aspect);
-    const distance = (radius / Math.sin(Math.min(halfFov, halfWidthFov))) * 1.16;
+    // Fit the model into the part of the height that no control covers.
+    const { top, bottom } = this.insets;
+    const height = this.container.clientHeight || 1;
+    const free = Math.max(1 - (top + bottom) / height, 0.4);
+    const halfFreeFov = Math.atan(Math.tan(halfFov) * free);
+    const margin = top || bottom ? 1.04 : 1.16;
+    const distance = (radius / Math.sin(Math.min(halfFreeFov, halfWidthFov))) * margin;
     this.controls.maxDistance = Math.max(14, distance * 2);
     this.userMoved = false;
     this.controls.target.copy(center);
@@ -235,7 +249,8 @@ export class SceneManager {
     const { clientWidth: width, clientHeight: height } = this.container;
     if (!width || !height) return;
     this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
+    // Move the picture so its centre sits in the middle of the uncovered area.
+    this.camera.setViewOffset(width, height, 0, (this.insets.bottom - this.insets.top) / 2, width, height);
     this.renderer.setSize(width, height);
     if (this.model && !this.userMoved) this.resetView();
   }

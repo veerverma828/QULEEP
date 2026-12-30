@@ -59,6 +59,31 @@ const Viewer = forwardRef(function Viewer({ settings, source, hotspots, onLoadin
   useEffect(() => managerRef.current.setAutoRotate(settings.autoRotate), [settings.autoRotate]);
   useEffect(() => managerRef.current.setLights(settings.ambient, settings.directional), [settings.ambient, settings.directional]);
 
+  // Tell the scene how much room the title and toolbar take, so they never cover the model.
+  useEffect(() => {
+    const stage = containerRef.current.closest('.stage');
+    const measure = () => {
+      const area = stage.getBoundingClientRect();
+      // On wide screens the controls sit in the corners, clear of the model.
+      if (area.width >= 560 && area.width > area.height * 1.1) return managerRef.current.setInsets(0, 0);
+      const top = stage.querySelector('.title-block').getBoundingClientRect().bottom - area.top + 8;
+      const lower = [...stage.querySelectorAll('.toolbar, .credit')].map((node) => node.getBoundingClientRect().top);
+      return managerRef.current.setInsets(Math.round(top), Math.round(area.bottom - Math.min(...lower) + 6));
+    };
+    const observer = new ResizeObserver(measure);
+    const watch = () => [stage, ...stage.querySelectorAll('.title-block, .toolbar, .credit')].forEach((node) => observer.observe(node));
+    watch();
+    const changes = new MutationObserver(() => {
+      watch();
+      measure();
+    });
+    changes.observe(stage, { childList: true });
+    return () => {
+      observer.disconnect();
+      changes.disconnect();
+    };
+  }, []);
+
   // Markers move every frame, so write to the DOM directly instead of re-rendering React.
   useEffect(() => {
     const manager = managerRef.current;
