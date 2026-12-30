@@ -173,6 +173,7 @@ export default function App() {
             ref={viewerRef}
             settings={settings}
             source={model.url && assetUrl(model.url)}
+            hotspots={findProduct(model.url)?.hotspots}
             onLoadingChange={setBusy}
             onError={handleLoadError}
           />
@@ -225,7 +226,7 @@ export default function App() {
         </div>
 
         <aside className="panel">
-          <Inspector settings={settings} update={update} isDemo={!model.url} />
+          <Inspector settings={settings} update={update} hasHotspots={Boolean(findProduct(model.url)?.hotspots)} />
           <SavedViews views={views} status={viewsStatus} onSave={handleSave} onApply={applyView} onRename={handleRename} onOverwrite={handleOverwrite} onDelete={handleDelete} />
         </aside>
       </main>

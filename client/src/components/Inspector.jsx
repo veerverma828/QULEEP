@@ -1,7 +1,7 @@
 import { BACKGROUNDS, ENVIRONMENTS, FINISHES } from '../viewer/options.js';
 import { Section, Slider, Toggle } from './Controls.jsx';
 
-export default function Inspector({ settings, update, isDemo }) {
+export default function Inspector({ settings, update, hasHotspots }) {
   const finishLabel = FINISHES.find((item) => item.id === settings.finish)?.label;
 
   return (
@@ -65,7 +65,7 @@ export default function Inspector({ settings, update, isDemo }) {
       <Section title="Display">
         <Toggle label="Wireframe" checked={settings.wireframe} onChange={(wireframe) => update({ wireframe })} />
         <Toggle label="Auto rotate" checked={settings.autoRotate} onChange={(autoRotate) => update({ autoRotate })} />
-        <Toggle label="Hotspots" checked={isDemo && settings.hotspots} disabled={!isDemo} onChange={(hotspots) => update({ hotspots })} />
+        <Toggle label="Hotspots" checked={hasHotspots && settings.hotspots} disabled={!hasHotspots} onChange={(hotspots) => update({ hotspots })} />
       </Section>
     </>
   );

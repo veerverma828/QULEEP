@@ -1,5 +1,4 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { DEMO_HOTSPOTS } from './demoModel.js';
 import { SceneManager } from './SceneManager.js';
 
 /** React wrapper: turns settings and the model source into SceneManager calls. */
@@ -17,12 +16,12 @@ function placeCard(node, x, y, width, height) {
   node.style.setProperty('--card-top', `${top}px`);
 }
 
-const Viewer = forwardRef(function Viewer({ settings, source, onLoadingChange, onError }, ref) {
+const Viewer = forwardRef(function Viewer({ settings, source, hotspots, onLoadingChange, onError }, ref) {
   const containerRef = useRef(null);
   const managerRef = useRef(null);
   const markerRefs = useRef({});
   const [activeSpot, setActiveSpot] = useState(null);
-  const showHotspots = settings.hotspots && !source;
+  const showHotspots = settings.hotspots && Boolean(hotspots);
 
   useImperativeHandle(ref, () => ({
     resetView: () => managerRef.current.resetView(),
@@ -65,7 +64,7 @@ const Viewer = forwardRef(function Viewer({ settings, source, onLoadingChange, o
     const manager = managerRef.current;
     manager.onFrame = showHotspots
       ? () => {
-          for (const spot of DEMO_HOTSPOTS) {
+          for (const spot of hotspots) {
             const node = markerRefs.current[spot.id];
             if (!node) continue;
             const { x, y, hidden } = manager.project(spot.position);
@@ -78,13 +77,13 @@ const Viewer = forwardRef(function Viewer({ settings, source, onLoadingChange, o
     return () => {
       manager.onFrame = null;
     };
-  }, [showHotspots]);
+  }, [showHotspots, hotspots]);
 
   return (
     <div className="viewer">
       <div className="viewer-canvas" ref={containerRef} />
       {showHotspots &&
-        DEMO_HOTSPOTS.map((spot, index) => (
+        hotspots.map((spot, index) => (
           <div key={spot.id} className="hotspot" ref={(node) => (markerRefs.current[spot.id] = node)}>
             <button
               type="button"
