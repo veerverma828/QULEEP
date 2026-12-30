@@ -97,6 +97,11 @@ export class SceneManager {
     const holder = new THREE.Group();
     holder.add(object);
 
+    // Lights baked into a file would add to ours and ignore the lighting controls.
+    const bakedLights = [];
+    object.traverse((node) => node.isLight && bakedLights.push(node));
+    bakedLights.forEach((light) => light.removeFromParent());
+
     if (normalise) {
       // Centre the model on the floor and give it a predictable size.
       const box = new THREE.Box3().setFromObject(object);
@@ -198,7 +203,7 @@ export class SceneManager {
     const halfFov = THREE.MathUtils.degToRad(this.camera.fov / 2);
     // Narrow (portrait) screens need more distance to fit the same model.
     const halfWidthFov = Math.atan(Math.tan(halfFov) * this.camera.aspect);
-    const distance = (radius / Math.sin(Math.min(halfFov, halfWidthFov))) * 1.02;
+    const distance = (radius / Math.sin(Math.min(halfFov, halfWidthFov))) * 1.16;
     this.controls.maxDistance = Math.max(14, distance * 2);
     this.userMoved = false;
     this.controls.target.copy(center);

@@ -131,6 +131,11 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .hotspot-card strong { display: block; font-size: 13px; }
 .hotspot-card span { color: var(--muted); font-size: 12px; }
 
+.products { display: inline-flex; gap: 4px; margin-top: 10px; padding: 3px; border-radius: var(--radius); background: rgb(13 14 16 / 78%); border: 1px solid rgb(255 255 255 / 10%); pointer-events: auto; }
+.products button { padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; color: #b9bcc2; }
+.products button[aria-pressed='true'] { background: var(--accent); color: #17120d; }
+.credit { position: absolute; z-index: 2; left: 28px; right: 16px; bottom: 74px; font-size: 11px; color: var(--muted); pointer-events: none; }
+.credit.on-light { color: #4c4a46; }
 .overlay { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 10px; background: rgb(13 14 16 / 72%); font-weight: 600; }
 .overlay progress { position: absolute; left: 50%; top: calc(50% + 22px); width: min(240px, 70%); height: 4px; transform: translateX(-50%); appearance: none; border: 0; border-radius: 2px; overflow: hidden; background: var(--line-strong); }
 .overlay progress::-webkit-progress-bar { background: var(--line-strong); }
@@ -151,6 +156,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
   .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
   .brand em, .hint { display: none; }
   .title-block { top: 16px; left: 16px; right: 16px; }
+  .credit { left: 20px; bottom: 70px; font-size: 10px; }
   .title-block h1 { font-size: 20px; max-width: 100%; }
   .topbar { padding: 0 14px; }
   .notice { top: auto; bottom: 76px; left: 16px; right: 16px; max-width: none; }
@@ -172,6 +178,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
   .swatches { gap: 6px; }
   .title-block { top: 10px; left: 14px; }
   .toolbar { bottom: 10px; left: 10px; }
+  .credit { left: 14px; bottom: 58px; }
   .hint, .brand em { display: none; }
 }
 

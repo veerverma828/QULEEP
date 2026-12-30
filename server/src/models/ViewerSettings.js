@@ -18,7 +18,7 @@ const viewerSettingsSchema = new mongoose.Schema(
     modelUrl: {
       type: String,
       default: null,
-      match: [/^\/uploads\/[\w-]+\.(glb|gltf)$/, 'modelUrl must point to an uploaded model'],
+      match: [/^\/(uploads\/[\w-]+\.(glb|gltf)|models\/[\w-]+\.glb)$/, 'modelUrl must point to an uploaded or built-in model'],
     },
   },
   { timestamps: true, versionKey: false },

@@ -5,9 +5,10 @@ import Inspector from './components/Inspector.jsx';
 import SavedViews from './components/SavedViews.jsx';
 import { DEFAULT_SETTINGS } from './viewer/options.js';
 import { packModel } from './viewer/packGltf.js';
+import { findProduct, PRODUCTS } from './viewer/products.js';
 import Viewer from './viewer/Viewer.jsx';
 
-const DEMO = { url: null, name: 'Halden Lounge Chair' };
+const DEMO = PRODUCTS[0];
 
 export default function App() {
   const viewerRef = useRef(null);
@@ -103,8 +104,16 @@ export default function App() {
   const applyView = (view) => {
     const { backgroundColor, wireframe, environment, finish, modelUrl, modelName } = view;
     update({ backgroundColor, wireframe, environment, finish });
-    if (modelUrl !== model.url) setModel(modelUrl ? { url: modelUrl, name: modelName || view.name } : DEMO);
+    if (modelUrl !== model.url) setModel(findProduct(modelUrl) ?? { url: modelUrl, name: modelName || view.name });
   };
+
+  // Each product starts in its own materials.
+  const chooseProduct = (product) => {
+    setModel(product);
+    update({ finish: 'original' });
+  };
+
+  const isUpload = !findProduct(model.url);
 
   const download = () => {
     const link = document.createElement('a');
@@ -128,9 +137,9 @@ export default function App() {
           <em>Product Studio</em>
         </a>
         <div className="topbar-actions">
-          {model.url && (
+          {isUpload && (
             <button type="button" className="button button-quiet" onClick={() => setModel(DEMO)}>
-              Back to demo
+              Back to collection
             </button>
           )}
           <button type="button" className="button button-primary" disabled={busy} onClick={() => inputRef.current.click()}>
@@ -169,9 +178,18 @@ export default function App() {
           />
 
           <div className={`title-block ${isLight(settings.backgroundColor) ? 'on-light' : ''}`}>
-            <p>{model.url ? 'Your model' : 'Living collection'}</p>
+            <p>{isUpload ? 'Your model' : 'Living collection'}</p>
             <h1 title={model.name}>{model.name}</h1>
+            <div className="products" role="group" aria-label="Products">
+              {PRODUCTS.map((product) => (
+                <button key={product.label} type="button" aria-pressed={model.url === product.url} disabled={busy} onClick={() => chooseProduct(product)}>
+                  {product.label}
+                </button>
+              ))}
+            </div>
           </div>
+
+          {model.credit && <small className={`credit ${isLight(settings.backgroundColor) ? 'on-light' : ''}`}>{model.credit}</small>}
 
           <div className="toolbar">
             <button type="button" onClick={() => viewerRef.current.resetView()}>
