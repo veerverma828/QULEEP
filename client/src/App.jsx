@@ -18,6 +18,7 @@ export default function App() {
   const [dragging, setDragging] = useState(false);
   const [notice, setNotice] = useState(null);
   const [views, setViews] = useState([]);
+  const [progress, setProgress] = useState(null);
   const [viewsStatus, setViewsStatus] = useState('loading');
 
   const update = useCallback((patch) => setSettings((current) => ({ ...current, ...patch })), []);
@@ -51,13 +52,16 @@ export default function App() {
     if (!files.length || busy) return;
     setBusy(true);
     try {
-      const saved = await uploadModel(await packModel(files));
+      const file = await packModel(files);
+      setProgress(0);
+      const saved = await uploadModel(file, setProgress);
       setModel({ url: saved.url, name: saved.originalName.replace(/\.(glb|gltf)$/i, '') });
       update({ finish: 'original' });
     } catch (error) {
       showError(error.message);
     } finally {
       setBusy(false);
+      setProgress(null);
     }
   };
 
@@ -183,7 +187,15 @@ export default function App() {
 
           {busy && (
             <div className="overlay" role="status">
-              <span className="spinner" /> Preparing model
+              <span className="spinner" />
+              {progress !== null && progress < 100 ? (
+                <>
+                  Uploading {progress}%
+                  <progress value={progress} max="100" aria-label="Upload progress" />
+                </>
+              ) : (
+                'Preparing model'
+              )}
             </div>
           )}
           {dragging && <div className="overlay overlay-drop">Drop .glb, or .gltf with its files</div>}

@@ -9,10 +9,22 @@ async function request(path, options) {
   return body;
 }
 
-export function uploadModel(file) {
+/** Uploads with XMLHttpRequest because fetch cannot report upload progress. */
+export function uploadModel(file, onProgress) {
   const form = new FormData();
   form.append('model', file);
-  return request('/models', { method: 'POST', body: form });
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${BASE}/api/models`);
+    xhr.responseType = 'json';
+    xhr.upload.onprogress = (event) => event.lengthComputable && onProgress?.(Math.round((event.loaded / event.total) * 100));
+    xhr.onload = () =>
+      xhr.status >= 200 && xhr.status < 300
+        ? resolve(xhr.response)
+        : reject(new Error(xhr.response?.error ?? `Request failed (${xhr.status}).`));
+    xhr.onerror = () => reject(new Error('Upload failed. Check your connection.'));
+    xhr.send(form);
+  });
 }
 
 export const fetchSettings = () => request('/settings');
