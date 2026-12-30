@@ -124,7 +124,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .hotspot.is-hidden { opacity: 0; pointer-events: none; }
 .hotspot > button {
   position: absolute; width: 26px; height: 26px; margin: -13px; border-radius: 50%; font-size: 12px; font-weight: 700;
-  background: var(--text); color: var(--bg); box-shadow: 0 0 0 5px rgb(237 234 228 / 22%);
+  background: var(--text); color: var(--bg); box-shadow: 0 0 0 5px rgb(237 234 228 / 22%), 0 1px 8px 5px rgb(0 0 0 / 22%);
 }
 .hotspot > button[aria-expanded='true'] { background: var(--accent); }
 .hotspot-card { position: absolute; left: var(--card-left, 22px); top: var(--card-top, -18px); width: 200px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
@@ -152,14 +152,14 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 @media (max-width: 860px) {
   .app { height: auto; min-height: 100dvh; grid-template-rows: 60px auto; }
   .workspace { grid-template-columns: minmax(0, 1fr); }
-  .stage { height: 62dvh; min-height: 320px; }
+  .stage { height: 62dvh; min-height: 400px; }
   .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
   .brand em, .hint { display: none; }
   .title-block { top: 16px; left: 16px; right: 16px; }
   .credit { left: 20px; bottom: 70px; font-size: 10px; }
   .title-block h1 { font-size: 20px; max-width: 100%; }
   .topbar { padding: 0 14px; }
-  .notice { top: auto; bottom: 76px; left: 16px; right: 16px; max-width: none; }
+  .notice { top: auto; bottom: 100px; left: 16px; right: 16px; max-width: none; }
 }
 
 /* Two columns of controls when a stacked panel is wide enough. */
@@ -185,6 +185,14 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 @media (max-width: 420px) {
   .brand span { display: none; }
   .button-quiet { padding: 0 6px; }
+}
+
+/* Bigger tap areas for phones and tablets. */
+@media (max-width: 860px), (pointer: coarse) {
+  .products button { min-height: 34px; padding: 6px 14px; }
+  .segmented button { min-height: 38px; }
+  .icon-button { width: 36px; height: 40px; }
+  .hotspot > button::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
