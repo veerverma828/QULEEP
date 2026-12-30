@@ -1,0 +1,8 @@
+node_modules/
+client/dist/
+server/uploads/
+.env
+*.log
+.claude/
+# assignment brief is not part of the product
+*.docx
